@@ -1,0 +1,152 @@
+---
+title: "Poisson Distribution"
+subtitle: "Lesson Notes"
+author: "Nithya Nair"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+
+The Poisson random variable counts how many events occur in a fixed interval of time or space, such as calls to a call center in an hour or cars arriving at an intersection in a minute.
+It applies when events happen independently of one another at a constant average rate.
+Its single parameter, $\lambda$, is the average number of events per interval.
+The count itself is a whole number ($0, 1, 2, \dots$), but $\lambda$ can be any positive real number.
+
+Formally, if $X \sim \text{Poisson}(\lambda)$, then the probability mass function (PMF) is
+
+$$P(X = k) = \frac{e^{-\lambda}\lambda^{k}}{k!}, \qquad k = 0, 1, 2, \dots$$
+
+Two further facts make the Poisson distribution distinctive.
+First, its mean and variance both equal $\lambda$, so $E[X] = \mathrm{Var}[X] = \lambda$.
+Second, the Poisson distribution can approximate the $\text{Binomial}(n, p)$ distribution when $n$ is large and $p$ is small, with $\lambda = np$.
+
+This lesson uses three complementary perspectives:
+
+- a formula view, where students compute and interpret exact probabilities using the PMF and CDF,
+- a simulation view, where students generate Poisson samples and watch the sample mean and variance emerge, and
+- a model-checking view, where students break the constant-rate assumption and compare the Poisson with the Binomial.
+
+# Motivation
+
+Standard introductions to the Poisson distribution tend to state the PMF, derive the mean and variance with infinite-series manipulations, and list the conditions under which the model applies.
+As a result, many students:
+
+- can substitute numbers into the formula without a clear picture of the process it describes,
+- see $E[X] = \mathrm{Var}(X) = \lambda$ as an algebraic fact rather than a property they can observe,
+- treat the conditions for a Poisson model as boilerplate and cannot tell whether a real situation satisfies them, and
+- do not connect the exact formulas to the behavior of data.
+
+Simulation addresses these issues directly:
+
+- Generating samples makes the equality of mean and variance something students can see, including how unstable the sample variance is when samples are small.
+- Breaking the constant-rate assumption in code lets students discover its consequence, overdispersion, rather than being told about it.
+- Varying $n$ and $p$ and comparing histograms makes the conditions behind the Poisson approximation to the Binomial visible.
+- Comparing simulated results with exact calculations links the formulas to long-run behavior.
+
+The exercises are built around a broader idea in statistics education: students tend to understand chance variability better when they generate it themselves and check it against theory.
+
+# Placement within the curriculum
+
+This exercise set is meant to come after students have:
+
+- learned the idea of a discrete random variable and PMF and CDF notation,
+- seen the Binomial distribution, since Part 5 compares the two,
+- learned expected value and variance, and
+- had some exposure to simulation in Python. The companion Introduction to Simulation notebook is intended to be completed first by students with little coding background.
+
+A natural place in a standard probability course is:
+
+- in the unit on discrete random variables, right after the Binomial distribution,
+- before a lesson on Poisson processes or the exponential distribution, or
+- before normal approximations to discrete distributions.
+
+The notebook contains its own short introduction and worked examples, so students are not expected to read these notes beforehand.
+The notes serve as an overview for instructors.
+Parts 1 and 2 (formulas) and Parts 3 to 5 (simulation) form natural halves if an instructor prefers to split the notebook across two sessions.
+
+# Approach
+
+The notebook has five parts, each focused on one concept and each building on the previous one.
+
+## Part 1: The PMF
+
+Students read a word problem, identify the rate $\lambda$ and the count $k$, and use the PMF.
+They interpret the term $e^{-\lambda}$ as the probability of seeing no events.
+This part sets up the notation used throughout.
+
+## Part 2: The CDF
+
+Students interpret the CDF as a running total of PMF values.
+They then write their own CDF function by summing PMF terms for Poisson(10) and find the smallest $k$ for which the cumulative probability exceeds 0.99, which is 18.
+Although the Poisson has no upper limit, almost all of its probability sits at modest counts.
+Next they are introduced to SciPy's `poisson.cdf`, use it on applied probability questions, and interpret expressions such as `poisson.cdf(5, 8) - poisson.cdf(2, 8)`, which is the probability of observing between 3 and 5 events.
+Neither of these first two parts is simulation-based.
+They give students the tools used afterward.
+
+## Part 3: Mean and Variance by Simulation
+
+Students draw Poisson samples of increasing size (10, 100, 1,000, and 10,000) at a fixed rate with `np.random.poisson` and compute each sample's mean and variance.
+Both settle near $\lambda$ as the sample grows, while small samples can be far off, especially the variance.
+Students see the main result (mean $=$ variance $= \lambda$) and sampling variability at the same time.
+
+## Part 4: When the Poisson model fails
+
+The notebook states three conditions for a Poisson model: events are independent, they occur at a constant average rate, and they occur one at a time (they rarely coincide).
+Students first identify a scenario that fits poorly and the condition it violates.
+They then simulate two versions of a business: steady traffic drawn from Poisson(10), and traffic that alternates between slow periods, Poisson(3), and busy periods, Poisson(17), with the same overall average.
+For each, they compute the variance-to-mean ratio.
+The steady case gives a ratio near 1, while the alternating case gives a ratio of roughly 6 and a visibly two-humped histogram.
+Students thus discover overdispersion, meaning more spread than a single Poisson allows, and learn that matching the mean is not enough to confirm a Poisson model.
+
+## Part 5: Comparing the Poisson with the Binomial
+
+Using a provided function, `plot_comparison(n, p)`, students overlay Binomial and Poisson samples with the same average $np$.
+They choose values of $n$ and $p$ for which the two look similar, then classify combinations of small and large $n$ and $p$ according to how well the approximation holds.
+With many trials and a small success probability, the histograms nearly coincide.
+With few trials and a large success probability, the Poisson is noticeably more spread out, because the Binomial variance $np(1 - p)$ is smaller than the Poisson variance $np$.
+
+## Supports built into the notebook
+
+Because students write simulation code, the notebook includes scaffolding so that attention stays on the probability: partially completed functions, hints that name relevant functions (for example, how `np.concatenate` joins arrays in Question 4.2), a provided plotting function, and fixed random seeds so results are reproducible.
+Conceptual questions are multiple choice with integer answers, and Otter autograder checks run when students submit the notebook through Gradescope.
+
+# Teaching goals
+
+By the end of the exercise set, students should be able to:
+
+- explain what a Poisson random variable counts and what $\lambda$ represents,
+- identify $\lambda$ and $k$ in a word problem and compute and interpret the PMF,
+- explain the CDF as accumulated PMF and compute probabilities such as $P(X \le k)$, $P(X > k)$, and probabilities over a range of counts,
+- simulate Poisson samples and explain why the sample mean and variance approach $\lambda$, and why small samples vary more,
+- state the three conditions for a Poisson model and judge whether a scenario satisfies them,
+- use the variance-to-mean ratio to recognize overdispersion and explain why a fluctuating rate produces it, and
+- describe when the Poisson approximates the Binomial and why the approximation worsens when $n$ is small and $p$ is large.
+
+# Common student difficulties
+
+Some predictable difficulties include:
+
+- mixing up $\lambda$, the average rate, with $k$, a particular count, or treating $\lambda$ as a probability or as necessarily a whole number,
+- confusing the PMF with the CDF, and making off-by-one errors in $P(X > k) = 1 - P(X \le k)$ or in interval probabilities such as $P(X \le 5) - P(X \le 2)$,
+- expecting the sample mean and variance to equal $\lambda$ exactly, especially for small samples,
+- assuming that a matching mean is enough to show that data are Poisson,
+- treating the three conditions as a checklist to memorize rather than reasoning about how a real scenario violates them, for example, how a rush hour breaks the constant-rate condition,
+- confusing the Binomial number of trials $n$ with the number of simulated draws, and
+- focusing on code syntax (for example, `np.concatenate` or random seeds) without explaining what the computation means.
+
+It helps to ask students repeatedly:
+
+- What does this random variable count, and over what interval?
+- Are we looking for an exact probability or a cumulative one?
+- Are we simulating an experiment or computing a formula?
+- Do the conditions for a Poisson model hold here?
+
+# Summary
+
+This exercise set presents the Poisson distribution as more than a formula.
+It begins with the PMF and CDF as tools, then has students generate Poisson data to see that the mean and variance both equal $\lambda$, break the constant-rate assumption to discover overdispersion, and compare the Poisson with the Binomial to see when the approximation holds.
+Because the notebook moves from formulas to simulation to model checking, students learn not only how to compute Poisson probabilities but also when the model is appropriate and how to recognize when it is not.
